@@ -1,11 +1,14 @@
 # Image Assets Directory
 
-This directory contains branding and metadata images for the chatbot application.
+This directory contains branding and metadata images for AWDC Query Studio.
+
+The files are hand-authored: `favicon.svg` and `logo.svg` are SVG, and the PNG and ICO files were rendered from the same artwork (the social images from an HTML page with the same mark and the app name) with headless Edge. No image tool or dependency is needed to maintain them.
 
 ## Files Overview
 
 ### Favicons
 - **favicon.svg** - SVG favicon (scalable, modern browsers)
+- **favicon.ico** - ICO with embedded 16x16 and 32x32 PNGs (the `FAVICON_ICO` default points here)
 - **favicon-16x16.png** - 16x16 PNG favicon
 - **favicon-32x32.png** - 32x32 PNG favicon
 - **apple-touch-icon.png** - 180x180 PNG for iOS home screen
@@ -15,11 +18,12 @@ This directory contains branding and metadata images for the chatbot application
 - **twitter-card.png** - 1200x600 PNG for Twitter/X cards
 
 ### Application Logo
-- **logo.png** - Application logo for UI elements
+- **logo.png** - 256x256 application logo for UI elements (the header and login page use it)
+- **logo.svg** - Scalable source of the same logo
 
-## Replacing Placeholder Images
+## Replacing These Images
 
-The current files are placeholders. To add your custom branding:
+The current files are the shipped AWDC Query Studio assets, not placeholders. To change the branding:
 
 ### 1. Favicon Files
 Create favicons from your logo or design:

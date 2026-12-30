@@ -293,8 +293,8 @@ class MetadataConfig:
     """
     
     # Application branding
-    APP_NAME: str = os.getenv('APP_NAME', 'Chatbot Assistant')
-    APP_DESCRIPTION: str = os.getenv('APP_DESCRIPTION', 'AI-powered chatbot with MCP integration for Oracle APEX and PDF documents')
+    APP_NAME: str = os.getenv('APP_NAME', 'AWDC Query Studio')
+    APP_DESCRIPTION: str = os.getenv('APP_DESCRIPTION', 'Ask plain-English questions over municipal shelter records and get answers with the exact rows and SQL behind them.')
     APP_URL: str = os.getenv('APP_URL', 'http://localhost:5000')
     APP_TAGLINE: str = os.getenv('APP_TAGLINE', 'Ask questions about your data')
     

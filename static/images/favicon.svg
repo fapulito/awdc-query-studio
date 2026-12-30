@@ -1,4 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" fill="#667eea" rx="6"/>
-  <text x="16" y="22" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="white" text-anchor="middle">C</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AWDC Query Studio">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#667eea"/>
+      <stop offset="1" stop-color="#764ba2"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#g)"/>
+  <path d="M16 20v24c0 3.3 7.2 6 16 6s16-2.7 16-6V20z" fill="#fff"/>
+  <ellipse cx="32" cy="20" rx="16" ry="6" fill="#fff"/>
+  <path d="M16 20c0 3.3 7.2 6 16 6s16-2.7 16-6" fill="none" stroke="#6b5fc4" stroke-width="3.5"/>
+  <path d="M16 32c0 3.3 7.2 6 16 6s16-2.7 16-6" fill="none" stroke="#6b5fc4" stroke-width="3.5"/>
 </svg>
