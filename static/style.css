@@ -5,14 +5,48 @@
     box-sizing: border-box;
 }
 
+:root {
+    /* White text sits on this gradient. #5a67d8 against white is 4.81:1 and #764ba2 is 6.37:1
+       (the earlier #667eea start was 3.66:1). See SESSION-REPORT.md, Task 8. */
+    --brand-gradient: linear-gradient(135deg, #5a67d8 0%, #764ba2 100%);
+    --focus-ring: #4c3fa6;
+}
+
 body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    /* 100vh first as the fallback, then dynamic viewport height where supported */
     min-height: 100vh;
+    min-height: 100dvh;
     display: flex;
     justify-content: center;
     align-items: center;
     padding: 20px;
+}
+
+/* Strong keyboard focus ring on every focusable control. Rings on dark
+   surfaces switch to white so they stay visible. */
+:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.chat-header :focus-visible,
+.pricing-header :focus-visible {
+    outline-color: #fff;
+}
+
+/* Text hidden from sight, still read by screen readers (the live region) */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
 /* Chat container */
@@ -20,6 +54,7 @@ body {
     width: 100%;
     max-width: 800px;
     height: 90vh;
+    height: 90dvh;
     background: white;
     border-radius: 12px;
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
@@ -30,9 +65,49 @@ body {
 
 /* Chat header */
 .chat-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--brand-gradient);
     color: white;
     padding: 20px;
+}
+
+/* Compact header once the user is signed in: one short row, no subtitle */
+.chat-header--compact {
+    padding: 8px 16px;
+}
+
+.chat-header--compact .header-content {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 12px;
+}
+
+.chat-header--compact .header-logo {
+    width: 32px;
+    height: 32px;
+}
+
+.chat-header--compact h1 {
+    margin-bottom: 0;
+    font-size: 18px;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.chat-header--compact .header-title p {
+    display: none;
+}
+
+.chat-header--compact .header-title {
+    min-width: 0;
+}
+
+.chat-header--compact .user-info {
+    width: auto;
+    flex-shrink: 0;
+    gap: 10px;
 }
 
 .header-content {
@@ -53,7 +128,6 @@ body {
 
 .chat-header p {
     font-size: 14px;
-    opacity: 0.9;
 }
 
 /* User info section */
@@ -105,28 +179,32 @@ body {
 
 .user-email {
     font-size: 12px;
-    color: rgba(255, 255, 255, 0.8);
+    color: #fff;
 }
 
+/* A dark tint over the gradient keeps the white label at 4.5:1 or better */
 .logout-button {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
+    min-width: 44px;
+    min-height: 44px;
     padding: 8px 16px;
-    background: rgba(255, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.22);
     color: white;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.6);
     border-radius: 6px;
     font-size: 14px;
     font-weight: 500;
     text-decoration: none;
-    transition: all 0.3s;
+    transition: background-color 0.3s, border-color 0.3s;
     cursor: pointer;
 }
 
 .logout-button:hover {
-    background: rgba(255, 255, 255, 0.3);
-    border-color: rgba(255, 255, 255, 0.5);
+    background: rgba(0, 0, 0, 0.32);
+    border-color: #fff;
 }
 
 .logout-button svg {
@@ -145,10 +223,14 @@ body {
 /* Message styles */
 .message {
     margin-bottom: 16px;
-    animation: fadeIn 0.3s ease-in;
+    /* Never animated: this wraps whole answers, tables, charts, SQL, errors, and prices. */
+    min-width: 0;
+    max-width: 100%;
 }
 
-@keyframes fadeIn {
+/* Message rise: the user's own bubble only. It holds the question the user typed,
+   not answer data. Answers, tables, charts, SQL, and errors appear at once. */
+@keyframes message-rise {
     from {
         opacity: 0;
         transform: translateY(10px);
@@ -164,12 +246,14 @@ body {
     border-radius: 8px;
     max-width: 80%;
     word-wrap: break-word;
+    overflow-wrap: anywhere;
     line-height: 1.5;
 }
 
+/* #5b6470 on the #f5f5f5 conversation background is 5.50:1 (the old #999 was 2.61:1) */
 .message-timestamp {
-    font-size: 11px;
-    color: #999;
+    font-size: 12px;
+    color: #5b6470;
     margin-top: 4px;
 }
 
@@ -181,9 +265,10 @@ body {
 }
 
 .user-message .message-content {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--brand-gradient);
     color: white;
     margin-left: auto;
+    animation: message-rise 0.25s ease-out both;
 }
 
 .user-message .message-timestamp {
@@ -207,7 +292,11 @@ body {
     text-align: left;
 }
 
-/* Error message */
+/* Error message. Error text is never animated (kept explicit as a guard). */
+.message.error-message {
+    animation: none;
+}
+
 .error-message {
     display: flex;
     flex-direction: column;
@@ -234,28 +323,105 @@ body {
     gap: 10px;
 }
 
-#message-input {
-    flex: 1;
-    padding: 12px 16px;
-    border: 2px solid #e0e0e0;
-    border-radius: 24px;
-    font-size: 14px;
-    outline: none;
-    transition: border-color 0.3s;
+/* Question field: real label, accent underline, grows to three lines */
+#chat-form {
+    align-items: flex-end;
 }
 
-#message-input:focus {
-    border-color: #667eea;
+.question-field {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    background: #f6f6fb;
+    border-radius: 12px 12px 0 0;
+    border-bottom: 2px solid #c9ccd6;
+}
+
+.question-field::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    background: #4c3fa6;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.15s ease-out;
+}
+
+.question-field:focus-within::after {
+    transform: scaleX(1);
+}
+
+#message-input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 52px;
+    /* three lines of text plus the top and bottom padding (22px + 8px) */
+    max-height: calc(3 * 1.5em + 30px);
+    padding: 22px 16px 8px;
+    border: 0;
+    border-radius: 12px 12px 0 0;
+    background: transparent;
+    color: #1f2937;
+    font: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    resize: none;
+    overflow-y: auto;
+    outline: none;
+}
+
+#message-input:focus-visible {
+    outline: 3px solid #4c3fa6;
+    outline-offset: 2px;
 }
 
 #message-input:disabled {
-    background: #f5f5f5;
+    background: #ececf1;
     cursor: not-allowed;
 }
 
+.question-label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 14px;
+    padding: 22px 16px 0;
+    border-radius: 12px 0 0 0;
+    color: #596070;
+    font-size: 14px;
+    line-height: 1.5;
+    pointer-events: none;
+    transition: padding-top 0.15s ease-out, font-size 0.15s ease-out, color 0.15s ease-out;
+}
+
+/* Floated: the field has focus or holds text. The solid background keeps long
+   text that scrolls inside the field from running under the label. */
+#message-input:focus + .question-label,
+#message-input:not(:placeholder-shown) + .question-label {
+    padding-top: 4px;
+    padding-bottom: 2px;
+    background: #f6f6fb;
+    /* 12px: floated #4c3fa6 is 7.59:1 and resting #596070 is 5.85:1 on #f6f6fb (measured) */
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 600;
+}
+
+#message-input:focus + .question-label {
+    color: #4c3fa6;
+}
+
 #send-button {
+    position: relative;
+    overflow: hidden;
+    min-width: 44px;
+    min-height: 44px;
     padding: 12px 24px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: var(--brand-gradient);
     color: white;
     border: none;
     border-radius: 24px;
@@ -289,9 +455,20 @@ body {
     color: #666;
 }
 
-.loading-indicator span {
+.loading-indicator .loading-text {
     display: inline-block;
     animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* The waking line is plain text. It is never animated. */
+.loading-indicator .loading-note {
+    display: block;
+    margin-top: 4px;
+    color: #4b5563;
+}
+
+.loading-indicator .loading-note:empty {
+    display: none;
 }
 
 @keyframes pulse {
@@ -311,6 +488,7 @@ body {
     
     .chat-container {
         height: 100vh;
+        height: 100dvh;
         max-width: 100%;
         border-radius: 0;
     }
@@ -358,7 +536,8 @@ body {
         gap: 8px;
     }
     
-    #message-input {
+    #message-input,
+    .question-label {
         font-size: 16px; /* Prevents zoom on iOS */
     }
     
@@ -406,12 +585,54 @@ body {
     }
     
     .chat-input-container {
-        padding: 15px;
+        padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px));
     }
     
     .message-content {
         max-width: 90%;
         font-size: 14px;
+    }
+
+    /* Compact header: the name, the sign-out control, and nothing else. The avatar
+       is decorative and is dropped so the row fits at 360 pixels wide. */
+    .chat-header--compact {
+        padding: 6px 12px;
+    }
+
+    .chat-header--compact .header-content {
+        gap: 8px;
+    }
+
+    .chat-header--compact h1 {
+        font-size: 16px;
+    }
+
+    .chat-header--compact .user-avatar,
+    .chat-header--compact .user-avatar-placeholder {
+        display: none;
+    }
+
+    .chat-header--compact .logout-button {
+        padding: 6px 10px;
+    }
+
+    /* Pinned input: the chat container always fills the visible area, so the
+       input row (its last flex child) sits at the bottom, above the keyboard. When
+       the visual viewport is available, app.js sets --app-height and --app-top to follow it. */
+    html.has-visual-viewport body {
+        display: block;
+        padding: 0;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    html.has-visual-viewport .chat-container {
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: var(--app-top, 0px);
+        height: var(--app-height);
+        width: 100%;
     }
 }
 
@@ -452,6 +673,16 @@ body {
 
 .assistant-message .message-content code {
     background: #f0f0f0;
+}
+
+.message-content ul,
+.message-content ol {
+    margin: 6px 0;
+    padding-left: 1.4em;
+}
+
+.message-content li {
+    margin: 2px 0;
 }
 
 .user-message .message-content code {
@@ -562,17 +793,27 @@ body {
     border-radius: 8px;
     padding: 12px 14px 10px;
     margin: 8px 0 4px;
-    overflow: hidden;
+    overflow-x: auto;
+    overflow-y: hidden;
+    /* Chart text is never animated; it appears at once. */
+    animation: none;
+    transition: none;
+}
+
+.chart-wrapper:focus-visible {
+    outline: 3px solid #4c3fa6;
+    outline-offset: 2px;
 }
 
 .chart-title-row {
     margin-bottom: 6px;
 }
 
+/* Label grays are 4.5:1 or better on the white chart background (see SESSION-REPORT.md). */
 .chart-title {
     font-size: 0.82rem;
     font-weight: 600;
-    color: #57606a;
+    color: #4b5563;
 }
 
 /* SVG element classes (set via setAttribute('class', ...)) */
@@ -582,13 +823,13 @@ body {
 }
 
 .chart-axis {
-    stroke: #adb5bd;
+    stroke: #6b7280;
     stroke-width: 1.5;
 }
 
 .chart-axis-label {
-    font-size: 10px;
-    fill: #57606a;
+    font-size: 12px;
+    fill: #4b5563;
     font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
 }
 
@@ -601,8 +842,8 @@ body {
 }
 
 .chart-col-label {
-    font-size: 10px;
-    fill: #adb5bd;
+    font-size: 12px;
+    fill: #4b5563;
     font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
 }
 
@@ -626,8 +867,800 @@ body {
 }
 
 .chart-bar-value {
-    font-size: 10px;
-    fill: #57606a;
+    font-size: 12px;
+    font-weight: 600;
+    fill: #374151;
     font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
-    dominant-baseline: middle;
+}
+
+/* Compact values line under a line chart, and the caption under every chart */
+.chart-values,
+.chart-caption {
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 6px 0 0;
+    color: #4b5563;
+}
+
+.chart-values {
+    color: #374151;
+}
+
+.chart-value-item {
+    white-space: nowrap;
+}
+/* ------------------------------------------------------------------ */
+/* Result table — rows behind every answer                              */
+/* ------------------------------------------------------------------ */
+
+.result-table {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 8px 0 4px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 10px 12px 8px;
+}
+
+.result-table-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.result-table-count {
+    font-size: 0.8rem;
+    color: #57606a;
+}
+
+.result-table-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.table-btn {
+    min-height: 44px;
+    padding: 4px 12px;
+    background: #fff;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    color: #1f2328;
+    cursor: pointer;
+}
+
+.table-btn:hover {
+    background: #f6f8fa;
+}
+
+.table-btn:focus-visible,
+.result-table-scroll:focus-visible {
+    outline: 3px solid #4c51bf;
+    outline-offset: 2px;
+}
+
+/* Own scroll region: wide tables scroll sideways here, not the page. */
+.result-table-scroll {
+    max-width: 100%;
+    max-height: 24rem;
+    overflow: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+}
+
+.result-table-grid {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.82rem;
+    color: #1f2328;
+}
+
+.result-table-grid th,
+.result-table-grid td {
+    padding: 6px 10px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid #eaeef2;
+}
+
+.result-table-grid thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: #f6f8fa;
+    font-weight: 600;
+    border-bottom: 1px solid #d0d7de;
+}
+
+.result-table-grid tbody tr:nth-child(even) td {
+    background: #fafbfc;
+}
+
+.result-table-grid td.cell-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.result-table-grid td.cell-null {
+    color: #6e7781;
+}
+
+.result-table-status {
+    min-height: 1.2em;
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: #57606a;
+}
+
+/* First screen identity (Task 2). No animation. */
+.header-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.header-logo {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 10px;
+}
+
+.first-screen {
+    padding: 24px 20px 0;
+    text-align: center;
+    background: #f5f5f5;
+    /* Scrolls inside itself when the on-screen keyboard leaves little height */
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.first-screen[hidden] {
+    display: none;
+}
+
+.first-screen-purpose {
+    max-width: 34rem;
+    margin: 0 auto;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #444;
+}
+
+/* Example question cards (Task 3). Pure CSS scroll-snap row on the empty first screen.
+   Without scroll-driven animation support this is a plain horizontal scroll area. */
+.example-row {
+    display: flex;
+    gap: 12px;
+    margin: 16px 0 0;
+    padding: 12px max(16px, calc(50% - 8rem)) 20px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 16px;
+    text-align: left;
+}
+
+.example-card {
+    flex: 0 0 16rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 44px;
+    padding: 14px 16px;
+    font: inherit;
+    color: #1f2937;
+    background: #ffffff;
+    border: 1px solid #d8dbe6;
+    border-radius: 12px;
+    box-shadow: 0 1px 2px rgba(31, 41, 55, 0.06);
+    cursor: pointer;
+    text-align: left;
+    scroll-snap-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+}
+
+.example-card:hover:not(:disabled) {
+    border-color: #667eea;
+}
+
+.example-card:focus-visible {
+    outline: 3px solid #4c3fa6;
+    outline-offset: 2px;
+}
+
+/* Reflection sweep: a soft diagonal sheen that crosses the element once each time
+   the pointer enters it. Example cards and the Send button only. The band is
+   translucent, so the text stays readable, and it never takes pointer events. */
+.example-card::after,
+#send-button::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 40%;
+    pointer-events: none;
+    transform: translateX(-160%) skewX(-20deg);
+    opacity: 0;
+}
+
+.example-card::after {
+    background: linear-gradient(90deg, rgba(102, 126, 234, 0), rgba(102, 126, 234, 0.16), rgba(102, 126, 234, 0));
+}
+
+#send-button::after {
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0));
+}
+
+@media (hover: hover) {
+    .example-card:hover:not(:disabled)::after,
+    #send-button:hover:not(:disabled)::after {
+        animation: reflection-sweep 0.7s ease-out 1 both;
+    }
+}
+
+@keyframes reflection-sweep {
+    0% {
+        transform: translateX(-160%) skewX(-20deg);
+        opacity: 0;
+    }
+    20% {
+        opacity: 1;
+    }
+    100% {
+        transform: translateX(380%) skewX(-20deg);
+        opacity: 0;
+    }
+}
+
+.example-card:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.example-card-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #4c3fa6;
+}
+
+.example-card-question {
+    font-size: 14px;
+    line-height: 1.4;
+    color: #374151;
+}
+
+/* Scroll-driven emphasis: the centered card is full size with a quiet lift
+   shadow. Edge cards stay at or above scale 0.96 and opacity 0.85. Scale never
+   exceeds 1. Keyframes live inside @supports so unsupported browsers never
+   run a time-based animation on the cards. */
+@supports (animation-timeline: view(inline)) {
+    .example-card {
+        animation: example-card-focus linear both;
+        animation-timeline: view(inline);
+    }
+
+    @keyframes example-card-focus {
+        0%, 100% {
+            transform: scale(0.96);
+            opacity: 0.85;
+            box-shadow: 0 1px 2px rgba(31, 41, 55, 0.06);
+        }
+        50% {
+            transform: scale(1);
+            opacity: 1;
+            box-shadow: 0 6px 18px rgba(76, 63, 166, 0.16);
+        }
+    }
+}
+
+/* Hero reveal: one short, calm fade on the empty first screen only.
+   app.js adds the class only when the conversation is empty at load. It
+   animates the first-screen block, never the input, answers, or data. */
+.first-screen--reveal {
+    animation: first-screen-reveal 450ms ease-out both;
+}
+
+@keyframes first-screen-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* The reduced-motion rules for the hero reveal, card scaling, and field transitions
+   moved into the single consolidated block at the end of this file. */
+
+/* Request states (Task 5). No animation on error, empty, or waking text. */
+.error-message .error-text {
+    margin: 0;
+}
+
+.retry-btn {
+    min-width: 44px;
+    min-height: 44px;
+    margin-top: 10px;
+    padding: 10px 20px;
+    border: 2px solid #a12727;
+    border-radius: 8px;
+    background: #fff;
+    color: #8a1f1f;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.retry-btn:hover:not(:disabled) {
+    background: #fdf1f1;
+}
+
+.retry-btn:focus-visible {
+    outline: 3px solid #4c3fa6;
+    outline-offset: 2px;
+}
+
+.retry-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.empty-notice {
+    max-width: 80%;
+    margin: 8px 0 0;
+    padding: 10px 14px;
+    border-left: 4px solid #4c3fa6;
+    border-radius: 6px;
+    background: #f6f6fb;
+    color: #374151;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* ------------------------------------------------------------------ */
+/* Accessibility and mobile (Task 8)                                    */
+/* ------------------------------------------------------------------ */
+
+/* Touch targets: every control is at least 44 by 44 CSS pixels. */
+.sql-toggle-btn {
+    min-height: 44px;
+    padding: 6px 14px;
+}
+
+.sql-pre {
+    min-height: 44px;
+    padding-right: 52px;
+}
+
+/* Icon-only button (has an aria-label): a 44 pixel target pinned to the corner of the SQL box */
+.sql-copy-btn {
+    top: 0;
+    right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 4px;
+}
+
+.sql-copy-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.sql-pre-wrap :focus-visible {
+    outline-color: #fff;
+    outline-offset: -4px;
+}
+
+.btn-upgrade {
+    min-height: 44px;
+}
+
+.pricing-header a,
+.signin-note a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+}
+
+/* The pricing page sets its own min-height: 100vh. This keeps that file's CSS
+   untouched and adds the dynamic unit on top, where the browser supports it. */
+@supports (min-height: 100dvh) {
+    body .pricing-page {
+        min-height: 100dvh;
+    }
+}
+
+/* Containment: wide content scrolls inside its own region, never the page. */
+.result-table,
+.chart-wrapper,
+.sql-toggle-wrapper {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.sql-block {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.conversation-display {
+    overflow-x: hidden;
+}
+
+/* ------------------------------------------------------------------ */
+/* Continuity (Task 9). No animation on any of this.                    */
+/* ------------------------------------------------------------------ */
+
+/* Set by a head script when this tab holds a saved conversation, so the empty
+   first screen never flashes. app.js removes the class after it restores. */
+.has-saved-conversation .first-screen {
+    display: none;
+}
+
+/* A restored message appears at once: no rise, even on the user's own bubble. */
+.message--restored .message-content {
+    animation: none;
+}
+
+.conversation-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 12px;
+}
+
+.new-conversation-btn {
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0 0 8px;
+    padding: 6px 14px;
+    border: 1px solid #c9ccd6;
+    border-radius: 8px;
+    background: #fff;
+    color: #4c3fa6;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.new-conversation-btn[hidden],
+.conversation-notice[hidden] {
+    display: none;
+}
+
+.new-conversation-btn:hover:not(:disabled) {
+    background: #f6f6fb;
+}
+
+.new-conversation-btn:disabled,
+.msg-action-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.conversation-notice {
+    flex: 1 1 14rem;
+    min-width: 0;
+    margin: 0 0 8px;
+    padding: 8px 12px;
+    border-left: 4px solid #4c3fa6;
+    border-radius: 6px;
+    background: #f6f6fb;
+    color: #374151;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.conversation-notice--error {
+    border-left-color: #a12727;
+    background: #fee;
+    color: #8a1f1f;
+}
+
+/* Copy answer (under each answer) and Rerun (under each question). The user
+   message is a right-aligned flex column, so its button sits at the right. */
+.message-actions {
+    margin-top: 4px;
+}
+
+.msg-action-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px 12px;
+    border: 1px solid #d0d7de;
+    border-radius: 6px;
+    background: #fff;
+    color: #1f2328;
+    font: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+}
+
+.msg-action-btn:hover:not(:disabled) {
+    background: #f6f8fa;
+}
+
+/* Narrow viewports (480 pixels and under): one example card per view. This block
+   comes after the base card rules so it wins at equal specificity. */
+@media (max-width: 480px) {
+    .first-screen {
+        padding: 12px 12px 0;
+    }
+
+    .first-screen-purpose {
+        font-size: 15px;
+    }
+
+    .example-row {
+        padding: 10px 16px 14px;
+        gap: 12px;
+        scroll-padding-inline: 16px;
+    }
+
+    .example-card {
+        flex: 0 0 100%;
+        scroll-snap-stop: always;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Reduced motion: one consolidated block                               */
+/* ------------------------------------------------------------------ */
+/* Removes the hero reveal, the card scaling (scroll-driven animation), the
+   reflection sweep, the message rise, the loading pulse, the field and button
+   transitions, and smooth scrolling. Content, order, and every control stay as they
+   are. The shared selector is deliberate: it also covers the login page's own
+   loading dots and hover motion, and anything added later. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        animation-timeline: auto !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+
+    /* Hover lifts are motion too */
+    #send-button:hover:not(:disabled),
+    #send-button:active:not(:disabled),
+    .provider-button:hover,
+    .provider-button:active {
+        transform: none !important;
+    }
+
+    /* With animation off, cards rest at full size and full opacity. The sweep
+       element is removed so it can never show. */
+    .example-card::after,
+    #send-button::after {
+        display: none;
+    }
+}
+
+/* ------------------------------------------------------------------ */
+/* Quick actions (Task 10). No animation or transition on any of it,    */
+/* so the consolidated reduced-motion block above has nothing to undo.  */
+/* ------------------------------------------------------------------ */
+.chat-header {
+    position: relative;
+    z-index: 30;
+}
+
+.quick-menu {
+    position: static;
+}
+
+.quick-menu-summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 12px;
+    list-style: none;
+    background: rgba(0, 0, 0, 0.22);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.quick-menu-summary::-webkit-details-marker {
+    display: none;
+}
+
+.quick-menu-summary::marker {
+    content: '';
+}
+
+.quick-menu-summary:hover,
+.quick-menu[open] .quick-menu-summary {
+    background: rgba(0, 0, 0, 0.32);
+    border-color: #fff;
+}
+
+.quick-menu-summary svg {
+    flex-shrink: 0;
+}
+
+/* Opens under the header, inside the page width, never wider than the screen */
+.quick-menu-panel {
+    position: absolute;
+    top: 100%;
+    right: 12px;
+    z-index: 40;
+    width: min(18rem, calc(100% - 24px));
+    padding: 6px;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+}
+
+/* The display is set only while open, so the closed state is left to the browser */
+.quick-menu[open] .quick-menu-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.quick-menu-item {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 12px;
+    color: #1f2937;
+    font-size: 15px;
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.quick-menu-item:hover {
+    background: #eef0ff;
+    color: #1f2937;
+}
+
+/* The header rule above makes rings white. Inside the white panel they stay purple. */
+.chat-header .quick-menu-panel :focus-visible {
+    outline-color: var(--focus-ring);
+    outline-offset: -3px;
+}
+
+/* Coverage note: what the app does, with no counts, counties, or dates, because
+   none was verified (see SESSION-REPORT.md, Task 10). */
+.coverage-note {
+    max-width: 34rem;
+    margin: 4px auto 12px;
+    padding: 0 16px;
+    text-align: center;
+}
+
+.coverage-note h2 {
+    font-size: 16px;
+    line-height: 1.4;
+    color: #1f2937;
+}
+
+.coverage-note p {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #374151;
+}
+
+.coverage-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 8px 12px;
+    color: #4c3fa6;
+    font-weight: 500;
+    text-decoration: underline;
+}
+
+/* The first screen block shown again from Quick actions while a conversation
+   exists. It leaves most of the height to the conversation and scrolls inside. */
+.first-screen--panel {
+    flex: 0 1 auto;
+    max-height: 55%;
+    padding-top: 12px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.first-screen--panel .first-screen-purpose {
+    display: none;
+}
+
+.examples-close {
+    display: block;
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0 auto 16px;
+    padding: 8px 20px;
+    font: inherit;
+    font-size: 14px;
+    color: #1f2937;
+    background: #fff;
+    border: 1px solid #9ca3af;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.examples-close[hidden] {
+    display: none;
+}
+
+@media (max-width: 480px) {
+    /* Icon only on narrow screens. The name "Quick actions" stays for screen readers. */
+    .quick-menu-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .quick-menu-summary {
+        padding: 8px;
+    }
+
+    /* Tighter spacing in the compact header so the product name keeps its room
+       next to the menu button and Logout. */
+    .chat-header--compact .header-content,
+    .chat-header--compact .user-info {
+        gap: 6px;
+    }
+
+    .chat-header--compact .header-brand {
+        gap: 8px;
+    }
+
+    .chat-header--compact .header-logo {
+        width: 28px;
+        height: 28px;
+    }
+
+    .chat-header--compact .logout-button {
+        padding: 6px 8px;
+    }
+
+    .first-screen--panel {
+        max-height: 45%;
+    }
+
+    .quick-menu-panel {
+        right: 8px;
+        width: min(18rem, calc(100% - 16px));
+    }
+
+    .coverage-note {
+        padding: 0 8px;
+    }
 }

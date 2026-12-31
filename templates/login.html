@@ -23,6 +23,7 @@
     <meta property="og:image" content="{{ metadata.og_image }}">
     <meta property="og:image:width" content="{{ metadata.og_image_width }}">
     <meta property="og:image:height" content="{{ metadata.og_image_height }}">
+    <meta property="og:image:alt" content="AWDC Query Studio: ask plain-English questions over municipal shelter records">
     <meta property="og:url" content="{{ metadata.app_url }}">
     <meta property="og:type" content="{{ metadata.og_type }}">
     <meta property="og:site_name" content="{{ metadata.app_name }}">
@@ -54,6 +55,13 @@
 
         .login-header {
             margin-bottom: 30px;
+        }
+
+        .login-logo {
+            display: block;
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 16px;
         }
 
         .login-header h1 {
@@ -149,20 +157,9 @@
             display: none;
         }
 
+        /* Error text is shown at once. It is not animated. */
         .error-message.show {
             display: block;
-            animation: fadeIn 0.3s ease-in;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
         }
 
         /* Responsive design */
@@ -172,6 +169,7 @@
                 padding: 30px 20px;
                 border-radius: 0;
                 min-height: 100vh;
+                min-height: 100dvh;
                 display: flex;
                 flex-direction: column;
                 justify-content: center;
@@ -223,8 +221,9 @@
 <body>
     <div class="login-container">
         <div class="login-header">
-            <h1>Welcome to {{ metadata.app_name }}</h1>
-            <p>Sign in to continue</p>
+            <img src="{{ metadata.logo_path }}" alt="" class="login-logo" width="56" height="56">
+            <h1>AWDC Query Studio</h1>
+            <p>Ask plain-English questions over municipal shelter records. Sign in to continue.</p>
         </div>
 
         <!-- Error message display -->
@@ -294,7 +293,7 @@
                 const errorMessage = document.getElementById('error-message');
                 const errorMessages = {
                     'invalid_state': 'Authentication failed: Invalid state parameter. Please try again.',
-                    'access_denied': 'Authentication was cancelled or denied.',
+                    'access_denied': 'Authentication was canceled or denied.',
                     'provider_error': 'Authentication provider error. Please try again.',
                     'missing_code': 'Authentication failed: Missing authorization code.',
                     'token_exchange_failed': 'Failed to exchange authorization code. Please try again.',
